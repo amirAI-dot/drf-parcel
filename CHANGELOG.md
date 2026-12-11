@@ -4,6 +4,32 @@
 
 ## Unreleased
 
+Fixed:
+
+* **A request Django refuses is a 400, `bad_request`** - a form of more fields
+  than Django reads, a body over its limit, `BadRequest`,
+  `SuspiciousOperation`, raised in a DRF view. Each was answered 500, logged
+  as an unhandled exception and handed to the reporter - so anybody, signed
+  in or not, could flood the bug reports - and a `SuspiciousOperation` never
+  reached Django's security log. Now each is answered as Django answers it,
+  its text left unsaid, and a `SuspiciousOperation` is told to
+  `django.security.<its class>`. `bad_request` is a new standard code;
+  `ERROR_CODES` can rename it.
+
+Added:
+
+* **`error_response(..., rollback=False)`** keeps what the view wrote, for a
+  failure meant to leave a trace - a failed sign-in counted towards a
+  lockout, a refusal written to an audit log. Under `ATOMIC_REQUESTS` a
+  returned failure was always rolled back, and such a record with it.
+
+Documented:
+
+* **An `OrderingFilter` lets the client choose the column a cursor
+  carries.** Keep its `ordering_fields` to columns the readers may see: with
+  `'__all__'`, a client sorts by a hidden one and reads it back from the
+  cursor.
+
 ## 0.2.0 - 2026-11-15
 
 Changed - what leaves the server is not what it was:

@@ -203,7 +203,11 @@ server cannot read at all. Rotating the key with Django's
 
 **A cursor is signed, not secret.** It can be decoded, and it holds the
 value of the column the feed is ordered by, for the row a page ends on. Order
-a feed only by a value its readers may see - a creation time, an id.
+a feed only by a value its readers may see - a creation time, an id. The
+serializer leaving a column out does not hide it here. An `OrderingFilter`
+lets the client choose the column: keep its `ordering_fields` to columns the
+readers may see - with `'__all__'`, a client sorts by a hidden one and reads
+it back from the cursor.
 
 ### 2.3 The client choosing the page size
 
@@ -281,6 +285,7 @@ The first problem in `message`, every problem in `data.fields`:
 | 400 | `validation_error` | a serializer, a Django `ValidationError` | `fields` |
 | 400 | `parse_error` | a body that is not valid JSON | `{}` |
 | 400 | `invalid_cursor` | a cursor the server cannot read | `{}` |
+| 400 | `bad_request` | Django's `BadRequest` or `SuspiciousOperation` - too many fields, a body over the limit; its text is never said | `{}` |
 | 401 | `not_authenticated` | no credentials - 403, as DRF answers it, when the view's first authentication class sends no `WWW-Authenticate` (session authentication) | `{}` |
 | 401 | `authentication_failed` | wrong or expired credentials | `{}` |
 | 403 | `permission_denied` | DRF's or Django's `PermissionDenied` - with the sentence it was raised with, if any | `{}` |
@@ -403,6 +408,13 @@ serializer's to say.
 Every failure answered marks the request's transaction for rollback
 (`set_rollback`), so a project with `ATOMIC_REQUESTS` never keeps half a
 write behind an error.
+
+A failure meant to leave a trace - a failed sign-in counted towards a
+lockout, a refusal written to an audit log - is returned with
+`error_response(..., rollback=False)`: what the view wrote is kept. A raised
+failure is always rolled back, as DRF's own handler does; a write that must
+outlive one belongs outside the request's transaction - in a view marked
+`transaction.non_atomic_requests`.
 
 ### 3.7 Outside DRF { #outside-drf }
 

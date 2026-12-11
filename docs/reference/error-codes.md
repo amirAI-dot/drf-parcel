@@ -7,6 +7,7 @@ the message. Each can be renamed with [`ERROR_CODES`](settings.md#failures).
 |---|---|---|---|
 | 400 | `validation_error` | a serializer, Django's `ValidationError`, `InvalidInputError` | `fields`: every problem, by the flat path of its field |
 | 400 | `parse_error` | a body that is not valid JSON | `{}` |
+| 400 | `bad_request` | Django's `BadRequest` or `SuspiciousOperation` - a form of more fields than Django reads, a body over its limit, a file path that climbs out of its folder. Its text is never said; a `SuspiciousOperation` is told to Django's security log, `django.security.<its class>` | `{}` |
 | 400 | `invalid_cursor` | a cursor the server cannot read, changed by hand, signed with another key, or made for another order | `{}` |
 | 401 | `not_authenticated` | no credentials sent. 403, as DRF answers it, when the view's first authentication class sends no `WWW-Authenticate` - session authentication | `{}` |
 | 401 | `authentication_failed` | wrong or expired credentials | `{}` |

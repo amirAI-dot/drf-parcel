@@ -8,6 +8,7 @@
 |---|---|---|---|
 | 400 | `validation_error` | serializer، `ValidationError` خود Django، `InvalidInputError` | `fields`: همه‌ی مشکل‌ها، بر اساس مسیر تخت فیلدشان |
 | 400 | `parse_error` | بدنه‌ای که JSON معتبر نیست | `{}` |
+| 400 | `bad_request` | `BadRequest` یا `SuspiciousOperation` خود Django - فرمی با فیلدهایی بیش از آنچه Django می‌خواند، بدنه‌ای بزرگ‌تر از سقفش، مسیر فایلی که از پوشه‌اش بیرون می‌زند. متنش هرگز گفته نمی‌شود؛ `SuspiciousOperation` به لاگ امنیتی Django، `django.security.<کلاسش>`، گفته می‌شود | `{}` |
 | 400 | `invalid_cursor` | cursorی که سرور نمی‌تواند بخواند، دستی عوض شده، با کلید دیگری امضا شده، یا برای ترتیب دیگری ساخته شده | `{}` |
 | 401 | `not_authenticated` | اطلاعات ورود فرستاده نشده. 403، همان‌طور که DRF جواب می‌دهد، وقتی اولین کلاس احراز هویت view هدر `WWW-Authenticate` نمی‌فرستد - احراز هویت با session | `{}` |
 | 401 | `authentication_failed` | اطلاعات ورود اشتباه یا منقضی | `{}` |

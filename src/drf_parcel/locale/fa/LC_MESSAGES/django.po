@@ -59,6 +59,10 @@ msgid "This was changed in the meantime. Please try again."
 msgstr "این مورد در این فاصله تغییر کرده است. لطفاً دوباره امتحان کنید."
 
 #: handlers.py
+msgid "The request could not be understood."
+msgstr "درخواست قابل فهم نبود."
+
+#: handlers.py
 msgid "Something went wrong. Please try again."
 msgstr "مشکلی پیش آمد. لطفاً دوباره امتحان کنید."
 

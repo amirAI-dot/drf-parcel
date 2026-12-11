@@ -23,7 +23,9 @@
 view خطا raise می‌کند. DRF، `EXCEPTION_HANDLER` را صدا می‌زند:
 
 1. `Http404`، `PermissionDenied` و `ValidationError` خود Django به معادل DRF
-   تبدیل می‌شوند.
+   تبدیل می‌شوند. `BadRequest` و `SuspiciousOperation` آن، همان‌طور که Django
+   جواب می‌دهد، یک 400 با کد `bad_request` می‌شوند - و دومی به لاگ امنیتی
+   Django گفته می‌شود.
 2. handler خود DRF اول اجرا می‌شود، تا هدرهایی که اضافه می‌کند -
    `Retry-After`، `WWW-Authenticate` - و rollback آن بمانند.
 3. خطای اعتبارسنجی: هر مشکل به یک مسیر تخت تبدیل می‌شود، با کدش، و اولی در
