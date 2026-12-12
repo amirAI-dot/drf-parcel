@@ -16,6 +16,10 @@ The latest release receives fixes. Before 1.0, that is the latest 0.x.
 * A 404 says nothing of what was looked for.
 * A database constraint is answered by its kind, never its text.
 * Every page size a client chooses has a ceiling.
+* A cursor is signed, not encrypted: order a feed only by a value its
+  readers may see.
+* A request Django refuses - too many fields, `SuspiciousOperation` - is a
+  400 told to Django's security log, not a bug report.
 
 `data` leaves the server as it was raised: put in it only what the person
 asking may read.

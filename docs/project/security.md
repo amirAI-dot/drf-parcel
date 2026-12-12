@@ -17,7 +17,12 @@ on the repository's Security tab - not in a public issue.
 * **A cursor cannot be forged.** It is signed with the project's
   `SECRET_KEY`; one changed by hand is refused before the database is asked.
   It is signed, not encrypted: order a feed only by a value its readers may
-  see.
+  see, and keep an `OrderingFilter`'s `ordering_fields` to such values.
+* **A refused request is not a bug.** What Django refuses - a form of too
+  many fields, a body over its limit, `BadRequest`, `SuspiciousOperation` -
+  is a 400 that says nothing of it, told to Django's security log as Django
+  tells it, and never handed to the reporter: a flood of them is not a flood
+  of bug reports.
 * **The server failing is heard of.** Every 5xx - a bug, or one raised on
   purpose - is logged and reported.
 

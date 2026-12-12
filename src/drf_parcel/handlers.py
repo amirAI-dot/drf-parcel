@@ -6,7 +6,8 @@ The exception handler: every failure a DRF view raises, answered in the envelope
 What it recognises, in order:
 
 1. Django's own ``Http404``, ``PermissionDenied`` and ``ValidationError``,
-   turned into DRF's.
+   turned into DRF's - and its ``BadRequest`` and ``SuspiciousOperation``,
+   a 400 as Django answers them, the second told to its security logger.
 2. A validation error - the first problem in ``message``, every problem in
    ``data.fields``, each with its code and a flat path.
 3. Any ``APIException`` - DRF's, the library's, a project's own: its status,
@@ -29,7 +30,7 @@ from functools import cache
 from typing import Any, Final
 
 from django.conf import settings
-from django.core.exceptions import NON_FIELD_ERRORS
+from django.core.exceptions import NON_FIELD_ERRORS, BadRequest, SuspiciousOperation
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
@@ -51,6 +52,7 @@ logger = logging.getLogger('drf_parcel')
 #: Every code the library sends by itself - the ones ERROR_CODES may rename.
 STANDARD_CODES: Final = (
     'validation_error',
+    'bad_request',
     'parse_error',
     'invalid_cursor',
     'not_authenticated',
@@ -78,8 +80,24 @@ _SOMETHING_WENT_WRONG = _('Something went wrong. Please try again.')
 _NOT_VALID = _('Some of the information provided is not valid.')
 
 
+class _UnreadableRequest(exceptions.APIException):
+    """
+    Django's ``BadRequest`` or ``SuspiciousOperation``: the client's fault, not a bug.
+
+    Its text is never said: Django keeps it to itself too, since it may name
+    a file path, a host or a limit the server set.
+    """
+
+    status_code = status.HTTP_400_BAD_REQUEST
+    default_code = 'bad_request'
+    default_detail = _('The request could not be understood.')
+
+
 def exception_handler(exc: Exception, context: Mapping[str, Any]) -> Response | None:
     """Turn anything a DRF view raised into the envelope - or, under DEBUG, let a bug through."""
+    if isinstance(exc, SuspiciousOperation):
+        _record_suspicious(exc, context)
+
     exc = _as_drf(exc)
     answered = drf_exception_handler(exc, dict(context))
 
@@ -128,6 +146,11 @@ def _as_drf(exc: Exception) -> Exception:
             }
 
         return exceptions.ValidationError(detail)
+
+    if isinstance(exc, BadRequest | SuspiciousOperation):
+        # Too many fields, a body over the limit, a path that climbs out of
+        # its folder: Django answers each 400, and so does the envelope.
+        return _UnreadableRequest()
 
     return exc
 
@@ -233,6 +256,26 @@ def _unexpected(exc: Exception, context: Mapping[str, Any]) -> Response | None:
 
     _record(exc, context, 'Unhandled exception in %s')
     return _failure('internal_error', _SOMETHING_WENT_WRONG, status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+def _record_suspicious(exc: SuspiciousOperation, context: Mapping[str, Any]) -> None:
+    """
+    Told to Django's security logger, as Django tells it: under the class's
+    name, with the request - where a project watches for what may be an attack.
+
+    It is not handed to the reporter, which hears of bugs: one client sending
+    a thousand bad requests is not a thousand bugs.
+    """
+    request = context.get('request')
+    logging.getLogger(f'django.security.{type(exc).__name__}').error(
+        str(exc),
+        exc_info=exc,
+        extra={
+            'status_code': status.HTTP_400_BAD_REQUEST,
+            # Django's own request, as Django's handlers expect - not DRF's wrapper.
+            'request': getattr(request, '_request', request),
+        },
+    )
 
 
 def _record(exc: Exception, context: Mapping[str, Any], what: str) -> None:

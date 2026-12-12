@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from django.core.exceptions import BadRequest, SuspiciousFileOperation
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
@@ -92,6 +93,10 @@ FAILURES: dict[str, Any] = {
     'list-validation': lambda: exceptions.ValidationError(
         [{}, {'name': [exceptions.ErrorDetail('This field is required.', code='required')]}]
     ),
+    'bad-request': lambda: BadRequest('The X-Tenant header names no tenant: acme-internal.'),
+    'suspicious': lambda: SuspiciousFileOperation(
+        "Detected path traversal attempt in '/srv/media/../../etc/passwd'"
+    ),
     'throttled': lambda: exceptions.Throttled(wait=12.7),
     'throttled-no-wait': exceptions.Throttled,
     'bug': raise_secret,
@@ -125,6 +130,19 @@ class RefusedByHandView(EnvelopeMixin, APIView):
             message=_('This province has branches and cannot be deleted.'),
             error_code='province_in_use',
             status_code=status.HTTP_409_CONFLICT,
+        )
+
+
+class RefusedAndRecordedView(EnvelopeMixin, APIView):
+    """POST writes a trace of the refusal, then answers it - keeping what it wrote."""
+
+    def post(self, request: Request) -> Response:
+        Item.objects.create(name='a refusal recorded', created_at='2026-01-01T00:00:00Z')
+        return error_response(
+            message=_('This province has branches and cannot be deleted.'),
+            error_code='province_in_use',
+            status_code=status.HTTP_409_CONFLICT,
+            rollback=False,
         )
 
 

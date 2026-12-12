@@ -24,7 +24,9 @@ still a payload.
 The view raises. DRF calls the `EXCEPTION_HANDLER`:
 
 1. Django's own `Http404`, `PermissionDenied` and `ValidationError` become
-   DRF's.
+   DRF's. Its `BadRequest` and `SuspiciousOperation` become a 400,
+   `bad_request`, as Django answers them - the second told to Django's
+   security log.
 2. DRF's own handler runs first, so the headers it adds - `Retry-After`,
    `WWW-Authenticate` - and its rollback stay.
 3. A validation error: every problem flattened to a path, each with its

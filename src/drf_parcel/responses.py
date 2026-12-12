@@ -92,6 +92,7 @@ def error_response(
     status_code: int = status.HTTP_400_BAD_REQUEST,
     data: Any = None,
     headers: Mapping[str, str] | None = None,
+    rollback: bool = True,
 ) -> EnvelopeResponse:
     """
     A failure, in the envelope.
@@ -101,8 +102,15 @@ def error_response(
     undone, whether the failure was raised or returned. It is for answering a
     request: made inside a task's own atomic block, in a project with
     ``ATOMIC_REQUESTS``, it would mark that block for rollback too.
+
+    ``rollback=False`` keeps what the view wrote, for a failure that is meant
+    to leave a trace - a failed sign-in counted towards a lockout, a refusal
+    written to an audit log. It only leaves the mark off: a transaction that
+    something else already marked for rollback is still rolled back.
     """
-    set_rollback()
+    if rollback:
+        set_rollback()
+
     return EnvelopeResponse(
         build_envelope(
             success=False,

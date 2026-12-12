@@ -30,8 +30,11 @@ A cursor is signed with the project's `SECRET_KEY` and carries its order: one
 changed by hand, or kept while the list was re-sorted with `?ordering=`, is
 `400 invalid_cursor`. **It is signed, not secret** - it can be decoded, and
 holds the ordering column's value for the row a page ends on. Order a feed by
-a value its readers may see. Rotate the key with `SECRET_KEY_FALLBACKS` to
-keep the cursors already given working.
+a value its readers may see: the serializer leaving a column out does not hide
+it here. With an `OrderingFilter`, keep its `ordering_fields` to columns the
+readers may see - with `'__all__'`, a client sorts by a hidden one and reads it
+back from the cursor. Rotate the key with `SECRET_KEY_FALLBACKS` to keep the
+cursors already given working.
 
 ## The size
 

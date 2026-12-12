@@ -35,6 +35,7 @@ urlpatterns = [
     path('feed/opted-out/', shelf.OptedOutFeed.as_view()),
     path('fail/<str:how>/', failures.FailingView.as_view()),
     path('refused/', failures.RefusedByHandView.as_view()),
+    path('refused/recorded/', failures.RefusedAndRecordedView.as_view()),
     path('orders/', failures.OrderView.as_view()),
     path('orders/many/', failures.ManyOrdersView.as_view()),
     path('signed-in/', failures.SignedInView.as_view()),
