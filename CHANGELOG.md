@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-12
+
 Fixed:
 
 * **A request Django refuses is a 400, `bad_request`** - a form of more fields
